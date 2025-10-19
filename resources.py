@@ -30,3 +30,9 @@ try:
         zookieResources = pickle.load(f)
 except FileNotFoundError:
     zookieResources = Counter()
+
+try:
+    with open("gadgetResources", "rb") as f:
+        gadgetResources = pickle.load(f)
+except FileNotFoundError:
+    gadgetResources = Counter()

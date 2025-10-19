@@ -10,7 +10,7 @@ from discord.ext import commands
 from dotenv import load_dotenv
 
 from gizmopics import *
-from resources import gizmoResources, taoResources, zookieResources
+from resources import gizmoResources, taoResources, zookieResources, gadgetResources
 
 load_dotenv()
 CATS = os.getenv("x-api-key")
@@ -113,6 +113,32 @@ class Random(commands.Cog):
         if isinstance(error, commands.CommandOnCooldown):
             await ctx.send(
                 f"Zookie likes to hide, so you can only view him once every 30 seconds. Try again in {round(error.retry_after, 2)} seconds."
+            )
+
+    @commands.command(name="!gadget")
+    @commands.cooldown(1, 30, commands.BucketType.user)
+    async def gadget(self, ctx: commands.Context):
+        num = random.randint(0, len(gadgetPics) - 1)
+        info = f"Gadget #{num + 1} of {len(gadgetPics)}."
+        pic = gadgetPics[num]
+        gadgetResources[pic] += 1
+        with open("gadgetResources", "wb") as f:
+            pickle.dump(gadgetResources, f)
+        most_common = gadgetResources.most_common(2)
+        if len(gadgetResources) >= 2 and most_common[0][1] != most_common[1][1] and pic == most_common[0][0]:
+            info += f" HammerBot's favorite Gadget pic! Shown {most_common[0][1]} times."
+        elif gadgetResources[pic] == 1:
+            info += " First time shown! ^_^"
+        else:
+            info += f" Shown {gadgetResources[pic]} times."
+        await ctx.send(info)
+        await ctx.send(pic)
+
+    @gadget.error
+    async def gadget_error(self, ctx, error):
+        if isinstance(error, commands.CommandOnCooldown):
+            await ctx.send(
+                f"Gadget likes to hide, so you can only view him once every 30 seconds. Try again in {round(error.retry_after, 2)} seconds."
             )
 
     @commands.command(name="?gizmo", aliases=["?tao"])
